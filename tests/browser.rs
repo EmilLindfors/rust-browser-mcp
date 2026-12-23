@@ -649,7 +649,20 @@ async fn over_http_a_token_opens_the_door_and_a_question_is_still_asked() {
     answer(&client, "click", &button, &state, true).await;
     assert_eq!(seen.count("POST /order"), 1);
     client.cancel().await.unwrap();
-    running.kill().await.unwrap();
+    stop(&mut running).await;
+}
+
+/// Stop a server as a service manager does, which leaves it time to close its
+/// browser.
+async fn stop(running: &mut tokio::process::Child) {
+    if cfg!(unix) {
+        let pid = running.id().unwrap().to_string();
+        let sent = Command::new("kill").arg(pid).status().await.unwrap();
+        assert!(sent.success());
+        assert!(running.wait().await.unwrap().success());
+    } else {
+        running.kill().await.unwrap();
+    }
 }
 
 /// A dialog does not say where it is from. So being exempt on the site the
