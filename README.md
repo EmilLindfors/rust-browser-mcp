@@ -20,7 +20,7 @@ npm install -g agent-browser
 ```
 
 ```bash
-cargo install --git https://github.com/EmilLindfors/rust-browser-mcp
+cargo install --git https://github.com/EmilLindfors/rust-browser-mcp rust-browser-mcp
 ```
 
 agent-browser finds the Chrome you have, or `agent-browser install` fetches
