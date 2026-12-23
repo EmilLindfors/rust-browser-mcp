@@ -139,6 +139,11 @@ never asks.
 - In a visible window, Chrome's own calls to Google are refused, and can be
   named beside the page's.
 
+## Later: Servo
+
+The plan is to replace Chrome with [Servo](https://servo.org) when it is good
+enough. [The prototype](prototypes/servo/README.md) says what is missing.
+
 ## Tools
 
 Reading: `navigate`, `snapshot`, `screenshot`, `scroll`, `go_back`,

@@ -66,8 +66,30 @@ cargo run -- look /tmp https://example.com
 `look` saves a picture of each page in the folder. `LOOK_PROXY` and
 `LOOK_CERTIFICATES` name another proxy and its certificates.
 
-## Try again when
+## When it replaces Chrome
 
-- Servo's accessibility tree knows buttons and fields, or a script can run
-  apart from the page's own.
-- WebSockets use the proxy.
+The plan is to move the server to Servo once it is good enough. That is when
+all of these hold:
+
+- [ ] WebSockets go through the proxy. `limit proxy` prints `got out: []`.
+- [ ] A page cannot change the names the person is shown. Either Servo's
+      accessibility tree has buttons and fields, or a script can run apart from
+      the page's own. `check` then has no `gap` line.
+- [ ] Pages run in a sandboxed process of their own.
+- [ ] `check` passes, and `look` finds what Chrome finds on the sites in use,
+      with their styles applied.
+- [ ] Signing in to a real account works, and is kept if the server is killed.
+
+To try a new version, set it in `Cargo.toml`, then:
+
+```bash
+cargo update -p servo && cargo run -- check && cargo run -- limit proxy
+```
+
+The accessibility tree is not used here yet. To see whether it has gained
+buttons, look for `Role::Button` in `accessibility/` of the `servo-layout`
+crate.
+
+| Servo | Tried | Result |
+|---|---|---|
+| 0.9.0 | December 2026 | Not yet: none of the first three, and the rest in part |
