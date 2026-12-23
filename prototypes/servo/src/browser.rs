@@ -67,12 +67,18 @@ impl WebViewDelegate for Delegate {
     }
 
     fn notify_crashed(&self, _: WebView, reason: String, _: Option<String>) {
-        self.0.console.borrow_mut().push(format!("[crash] {reason}"));
+        self.0
+            .console
+            .borrow_mut()
+            .push(format!("[crash] {reason}"));
         self.0.crashed.set(true);
     }
 
     fn show_console_message(&self, _: WebView, level: servo::ConsoleLogLevel, text: String) {
-        self.0.console.borrow_mut().push(format!("[{level:?}] {text}"));
+        self.0
+            .console
+            .borrow_mut()
+            .push(format!("[{level:?}] {text}"));
     }
 
     fn show_embedder_control(&self, _: WebView, control: EmbedderControl) {
@@ -98,9 +104,13 @@ impl WebViewDelegate for Delegate {
             .borrow_mut()
             .push((url.to_string(), request.is_redirect));
         let host = url.as_url().host_str().unwrap_or_default();
-        let place = format!("{host}:{}", url.as_url().port_or_known_default().unwrap_or(0));
+        let place = format!(
+            "{host}:{}",
+            url.as_url().port_or_known_default().unwrap_or(0)
+        );
         if self.0.refuse.as_deref() == Some(place.as_str()) {
-            load.intercept(WebResourceResponse::new(url.into_url())).cancel();
+            load.intercept(WebResourceResponse::new(url.into_url()))
+                .cancel();
         }
     }
 }
@@ -179,7 +189,12 @@ impl Browser {
 
     /// The page in front: the last one opened.
     fn view(&self) -> WebView {
-        self.seen.views.borrow().last().expect("a page is open").clone()
+        self.seen
+            .views
+            .borrow()
+            .last()
+            .expect("a page is open")
+            .clone()
     }
 
     pub fn tabs(&self) -> usize {
@@ -197,7 +212,7 @@ impl Browser {
             .delegate(Rc::new(Delegate(self.seen.clone())))
             .build();
         view.show();
-        view.focus();
+        view.set_focused(true);
         self.seen.views.borrow_mut().push(view);
         self.settle(most)
     }
@@ -274,11 +289,9 @@ impl Browser {
 
     pub fn press(&self, key: Key) {
         for state in [KeyState::Down, KeyState::Up] {
-            self.view()
-                .notify_input_event(InputEvent::Keyboard(KeyboardEvent::from_state_and_key(
-                    state,
-                    key.clone(),
-                )));
+            self.view().notify_input_event(InputEvent::Keyboard(
+                KeyboardEvent::from_state_and_key(state, key.clone()),
+            ));
         }
     }
 
@@ -331,5 +344,15 @@ impl Browser {
 
     pub fn crashed(&self) -> bool {
         self.seen.crashed.get()
+    }
+}
+
+impl Drop for Browser {
+    /// A page holds its delegate and the delegate holds the pages, so without
+    /// this neither goes. Servo then never shuts down, which is when it
+    /// writes its cookies.
+    fn drop(&mut self) {
+        self.seen.dialog.borrow_mut().take();
+        self.seen.views.borrow_mut().clear();
     }
 }

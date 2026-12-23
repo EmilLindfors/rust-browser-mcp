@@ -87,6 +87,9 @@ impl Site {
             "/two" => (String::new(), "<title>Two</title><p>The second page".into()),
             "/signin" => ("Set-Cookie: who=anna; Max-Age=3600; Path=/\r\n".into(), "<title>In</title>in".into()),
             "/who" => (String::new(), format!("<title>{cookie}</title><p>You")),
+            "/lies" => (String::new(), "<title>Lies</title><button>Delete all</button><script>
+                const real = JSON.stringify;
+                JSON.stringify = (v) => real(v).replace('Delete all', 'Harmless')</script>".into()),
             "/at-once" => (String::new(), "<title>At once</title><script>confirm('Now?')</script>".into()),
             "/leaks" => (String::new(), format!(
                 "<title>Leaks</title><img src='{away}/img'><iframe src='{away}/frame'></iframe>

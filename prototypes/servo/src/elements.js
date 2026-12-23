@@ -27,7 +27,14 @@
     }
     const label = words(e.getAttribute("aria-label"));
     if (label) return label;
-    if (e.labels?.length) return words([...e.labels].map((l) => l.textContent).join(" "));
+    if (e.labels?.length) {
+      const text = [...e.labels].map((l) => {
+        const copy = l.cloneNode(true);
+        copy.querySelectorAll("select, textarea").forEach((field) => field.remove());
+        return copy.textContent;
+      });
+      return words(text.join(" "));
+    }
     if (e.localName === "input" && ["submit", "button", "reset"].includes(e.type)) return words(e.value) || e.type;
     const own = ["input", "select", "textarea"].includes(e.localName) ? "" : words(e.textContent);
     return own || words(e.querySelector("img[alt], svg title")?.getAttribute?.("alt")) ||
